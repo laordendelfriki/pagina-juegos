@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Orden Games · Portal de juegos de La Orden del Friki</title>
+<meta name="description" content="Los juegos de La Orden del Friki: Pádel La Orden, La Orden Brawl, La Orden Royale y Night City Simulator.">
+<meta name="theme-color" content="#0b0806">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b0806;--panel:#16110d;--line:#2c2118;--gold:#f2b544;--fire:#ff6a1a;--text:#f4ede4;--muted:#a8998a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--bg);background-image:radial-gradient(ellipse 90% 50% at 50% -10%,rgba(255,106,26,.28),transparent 70%);min-height:100vh;line-height:1.5}
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  header{padding:56px 0 28px;text-align:center}
+  .logo{font-size:64px;filter:drop-shadow(0 0 22px rgba(255,106,26,.7));animation:flame 2.4s ease-in-out infinite}
+  @keyframes flame{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.07) rotate(2deg)}}
+  h1{font-family:"Bebas Neue",sans-serif;font-size:clamp(46px,9vw,88px);letter-spacing:2px;line-height:.95;margin-top:8px}
+  h1 span{color:var(--gold)}
+  .tagline{color:var(--muted);margin-top:12px;font-size:17px}
+  .pill{display:inline-block;margin-top:18px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--gold);letter-spacing:1px;text-transform:uppercase}
+  .filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:28px 0 8px}
+  .filters button{font:600 14px Inter,sans-serif;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer;transition:.2s}
+  .filters button.on,.filters button:hover{color:#1a0f05;background:var(--gold);border-color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:24px 0 60px}
+  .card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+  .card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 12px 40px -12px rgba(255,106,26,.45)}
+  .cover{height:150px;display:grid;place-items:center;font-size:68px;position:relative}
+  .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,var(--panel))}
+  .status{position:absolute;top:12px;right:12px;z-index:1;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+  .status.live{color:#7dff9a}.status.beta{color:var(--gold)}.status.dev{color:var(--muted)}
+  .body{padding:4px 20px 20px;display:flex;flex-direction:column;flex:1}
+  .card h2{font-family:"Bebas Neue",sans-serif;font-size:32px;letter-spacing:1px;line-height:1}
+  .genre{color:var(--fire);font-size:13px;font-weight:600;margin:4px 0 10px}
+  .card p{color:var(--muted);font-size:14.5px;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 16px}
+  .tags span{font-size:12px;padding:3px 9px;border-radius:6px;background:#221a13;color:#d6c7b6}
+  .play{display:block;text-align:center;text-decoration:none;font-weight:800;letter-spacing:.5px;padding:12px;border-radius:12px;background:linear-gradient(135deg,var(--fire),var(--gold));color:#1a0f05;transition:filter .2s}
+  .play:hover{filter:brightness(1.12)}
+  .play.disabled{background:#241b14;color:var(--muted);pointer-events:none}
+  footer{border-top:1px solid var(--line);padding:30px 0 40px;text-align:center;color:var(--muted);font-size:14px}
+  footer .links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+  footer a{color:var(--gold);text-decoration:none;font-weight:600}
+  footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🔥</div>
+    <h1>La Orden <span>Games</span></h1>
+    <p class="tagline">Los juegos creados en La Orden del Friki, con su gente dentro. Juega desde el móvil o el PC.</p>
+    <span class="pill">TCG · Eventos · Torneos · Comunidad</span>
+  </header>
+  <nav class="filters" id="filters"></nav>
+  <main class="grid" id="grid"></main>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://la-orden-del-friki.web.app" target="_blank" rel="noopener">Tienda online</a>
+      <a href="https://instagram.com/laordendelfriki" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://github.com/laordendelfriki" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <p>La Orden del Friki · La Llagosta · Proyectos sin ánimo de lucro para la comunidad de la tienda</p>
+  </div>
+</footer>
+<script>
+/* ==========================================================
+   LISTA DE JUEGOS — edita aquí para añadir o cambiar juegos.
+   estado: "live" (jugable), "beta" (en pruebas), "dev" (próximamente, sin botón)
+   ========================================================== */
+const JUEGOS = [
+  {
+    nombre: "Pádel La Orden", emoji: "🎾", genero: "Deportes · Pádel", categoria: "Deportes", estado: "beta",
+    descripcion: "Partidos de pádel con las normas de verdad: remate, globo y dejada. Juega con Xavi, Chilvi o con profesionales como Galán, Tapia, Chingotto y Lebrón.",
+    tags: ["Contra bots", "Online", "Entrenamiento"],
+    url: "https://laordendelfriki.github.io/padel/", color: "linear-gradient(135deg,#0f5132,#1fa35a)"
+  },
+  {
+    nombre: "La Orden Brawl", emoji: "💥", genero: "Acción · Arena multijugador", categoria: "Acción", estado: "beta",
+    descripcion: "Peleas rápidas por equipos con la gente de la tienda como personajes: Xavi, Xavo, Pelucas, Thor y más. Inicia sesión y guarda tu progreso.",
+    tags: ["Balón Brawl", "Noqueo", "Online"],
+    url: "https://laordendelfriki.github.io/laordenbrawl/", color: "linear-gradient(135deg,#5b1a8c,#e0457b)"
+  },
+  {
+    nombre: "La Orden Royale", emoji: "👑", genero: "Estrategia · Duelos de cartas", categoria: "Estrategia", estado: "beta",
+    descripcion: "Duelos en tiempo real: monta tu mazo con la gente de La Orden, arrastra cartas al tapete y tumba las torres del rival en 3 minutos.",
+    tags: ["Mazos", "Torres", "1 vs 1"],
+    url: "https://laordendelfriki.github.io/clashroyal/", color: "linear-gradient(135deg,#123a8a,#f2b544)"
+  },
+  {
+    nombre: "Night City Simulator", emoji: "🌃", genero: "Cartas · Cyberpunk TCG", categoria: "Cartas", estado: "beta",
+    descripcion: "Practica Cyberpunk TCG desde el navegador: crea o importa mazos y juega contra un bot o contra otra persona, con chat de partida.",
+    tags: ["Mazos", "Contra bot", "Online", "Chat"],
+    url: "https://laordendelfriki.github.io/nightcity/", color: "linear-gradient(135deg,#0a2a4a,#00d1ff)"
+  }
+];
+const ESTADO = { live: "Jugable", beta: "Beta", dev: "Próximamente" };
+const grid = document.getElementById("grid"), filters = document.getElementById("filters");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let actual = "Todos";
+function pintar() {
+  grid.innerHTML = JUEGOS.filter(j => actual === "Todos" || j.categoria === actual).map(j => `
+    <article class="card">
+      <div class="cover" style="background:${j.color}"><span class="status ${j.estado}">${ESTADO[j.estado]}</span>${j.emoji}</div>
+      <div class="body">
+        <h2>${esc(j.nombre)}</h2>
+        <div class="genre">${esc(j.genero)}</div>
+        <p>${esc(j.descripcion)}</p>
+        <div class="tags">${j.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+        ${j.estado !== "dev" && j.url ? `<a class="play" href="${j.url}">▶ Jugar</a>` : `<span class="play disabled">⏳ Próximamente</span>`}
+      </div>
+    </article>`).join("");
+  const cats = ["Todos", ...new Set(JUEGOS.map(j => j.categoria))];
+  filters.innerHTML = cats.map(c => `<button class="${c === actual ? "on" : ""}" data-c="${c}">${c}</button>`).join("");
+  filters.querySelectorAll("button").forEach(b => b.onclick = () => { actual = b.dataset.c; pintar(); });
+}
+pintar();
+</script>
+</body>
+</html>
