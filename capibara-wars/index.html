@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contador Capibara Wars</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8a5a34">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Capibara Vida">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tabletop, juguetón, legible a un metro de distancia
+   IDEA: la ficha de jugador de cartón que tienes delante en la mesa
+   PICTURE: el propio contador, cada jugador un panel de cartón a pantalla completa
+   COLOUR and TYPE: pelaje capibara (marrón), arena, acento rojo de batalla; Lilita One para números, Nunito
+   LAYOUT: paneles a pantalla completa, barra central fina, en duelo el rival va girado */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe2cc,#1f150d);--ink:light-dark(#2b1a0c,#f6ead7);
+--card:light-dark(#fbf3e4,#2d2016);--line:light-dark(#d7c09c,#4a3523);
+--fur:#8a5a34;--accent:#d8432a;--shield:#2f78a8;--sword:#c9861b;--muted:light-dark(#7a6248,#bba68a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column}
+.board{flex:1;display:grid;gap:8px;padding:8px}
+.board.n2{grid-template-rows:1fr 1fr}
+.board.n3,.board.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.board.n3 .p:nth-child(3){grid-column:1/3}
+@media(min-width:900px) and (orientation:landscape){.board.n2{grid-template-rows:1fr;grid-template-columns:1fr 1fr}.board.n2 .p.flip{transform:none}}
+.p{--c:var(--fur);position:relative;background:var(--card);border:3px solid var(--c);border-radius:22px;
+box-shadow:0 5px 0 color-mix(in srgb,var(--c) 70%,#000);display:grid;grid-template-rows:auto 1fr auto;padding:10px 12px;overflow:hidden;transition:transform .3s}
+.p.flip{transform:rotate(180deg)}
+.p.dead{filter:grayscale(.85);opacity:.7}
+.p::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:var(--c)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.name{font:1.1rem 'Lilita One',sans-serif;background:none;border:0;color:var(--c);width:100%;padding:4px 0}
+.name:focus{outline:none;border-bottom:2px dashed var(--c)}
+.atk{flex:none;background:var(--accent);color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:800;box-shadow:0 3px 0 #8c2414}
+.atk:active{transform:translateY(2px);box-shadow:0 1px 0 #8c2414}
+.life{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:6px}
+.big{font:clamp(64px,19vmin,150px)/1 'Lilita One',sans-serif;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;position:relative}
+.big small{display:block;font:800 .8rem Nunito;color:var(--muted);letter-spacing:0}
+.pm{height:64px;width:64px;border-radius:50%;background:color-mix(in srgb,var(--c) 15%,transparent);border:2px solid var(--c);font:2rem/1 'Lilita One';color:var(--c)}
+.pm:active{background:color-mix(in srgb,var(--c) 35%,transparent)}
+.delta{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:1.4rem 'Lilita One';pointer-events:none;opacity:0;transition:opacity .3s}
+.delta.show{opacity:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;border-radius:14px;padding:4px;background:color-mix(in srgb,var(--k) 12%,transparent);border:2px solid var(--k)}
+.st .v{text-align:center;font:1.7rem/1 'Lilita One';color:var(--k)}
+.st .v small{display:flex;align-items:center;justify-content:center;gap:4px;font:800 .72rem Nunito;color:var(--muted)}
+.st .v svg{width:13px;height:13px;fill:var(--k)}
+.st button{height:44px;border-radius:10px;font:1.4rem 'Lilita One';color:var(--k)}
+.st button:active{background:color-mix(in srgb,var(--k) 25%,transparent)}
+.def{--k:var(--shield)}.dmg{--k:var(--sword)}
+.n3 .big,.n4 .big{font-size:clamp(48px,13vmin,110px)}
+.n4 .pm,.n3 .pm{width:52px;height:52px}.n4 .life,.n3 .life{grid-template-columns:52px 1fr 52px}
+@media(max-width:600px){.n4 .stats,.n3 .stats{grid-template-columns:1fr}.n4 .atk,.n3 .atk{padding:8px 10px}}
+.bar{display:flex;justify-content:center;gap:6px;padding:0 8px 8px;flex-wrap:wrap}
+.bar button{min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:800}
+.log{flex-basis:100%;text-align:center;font-size:.85rem;color:var(--muted);min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov{position:fixed;inset:0;background:rgb(20 10 4/.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.dlg{background:var(--card);border:3px solid var(--fur);border-radius:22px;padding:18px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.dlg h2{font:1.6rem/1.1 'Lilita One';margin:0 0 12px;color:var(--fur)}
+.dlg label{display:block;margin:12px 0 4px;font-weight:800}
+.dlg input,.dlg select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.tg{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.tg button{min-height:52px;border-radius:14px;border:3px solid var(--c);color:var(--c);font:1.1rem 'Lilita One';background:color-mix(in srgb,var(--c) 10%,transparent)}
+.tg button.sel{background:var(--c);color:#fff}
+.calc{margin:14px 0;padding:12px;border-radius:14px;background:var(--bg);font-weight:800;text-align:center}
+.calc b{font:2rem 'Lilita One';color:var(--accent);display:block}
+.go{background:var(--accent);color:#fff;min-height:48px;border-radius:14px;font-weight:800;box-shadow:0 3px 0 #8c2414}
+.sec{background:var(--bg);border:2px solid var(--line);min-height:48px;border-radius:14px;font-weight:800}
+.hint{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.step{display:grid;grid-template-columns:48px 1fr 48px;gap:6px}.step button{border:2px solid var(--line);border-radius:10px;font:1.4rem 'Lilita One'}
+.step input{text-align:center;font:1.4rem 'Lilita One'}
+@media(prefers-reduced-motion:reduce){.p,.delta{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="board" id="board"></div>
+  <div class="bar">
+    <button id="bUndo">↶ Deshacer</button>
+    <button id="bReset">Nueva partida</button>
+    <button id="bSet">Ajustes</button>
+    <div class="log" id="log">Toca + y − para cambiar valores · Atacar calcula el daño</div>
+  </div>
+</div>
+
+<div class="ov" id="ovAtk"><div class="dlg">
+  <h2 id="atkT">Atacar</h2>
+  <div class="tg" id="targets"></div>
+  <label for="atkV">Daño del ataque</label>
+  <div class="step"><button data-s="-1">−</button><input id="atkV" type="number" inputmode="numeric" min="0"><button data-s="1">+</button></div>
+  <div class="calc" id="calc"></div>
+  <div class="row"><button class="sec" id="atkNo">Cancelar</button><button class="go" id="atkGo">Aplicar daño</button></div>
+</div></div>
+
+<div class="ov" id="ovSet"><div class="dlg">
+  <h2>Ajustes de partida</h2>
+  <label for="sN">Jugadores</label>
+  <select id="sN"><option value="2">2 jugadores (duelo)</option><option value="3">3 jugadores</option><option value="4">4 jugadores (campaña)</option></select>
+  <div class="row">
+    <div><label for="sV">Vida inicial</label><input id="sV" type="number" inputmode="numeric" min="1"></div>
+    <div><label for="sD">Defensa</label><input id="sD" type="number" inputmode="numeric" min="0"></div>
+    <div><label for="sA">Daño</label><input id="sA" type="number" inputmode="numeric" min="0"></div>
+  </div>
+  <label for="sM">Cómo funciona la defensa</label>
+  <select id="sM">
+    <option value="resta">Resta al daño de cada ataque (fija)</option>
+    <option value="absorbe">Absorbe daño y se gasta (como escudo)</option>
+    <option value="directo">No cuenta: el daño va directo a la vida</option>
+  </select>
+  <p class="hint">Ajusta esto a lo que diga el reglamento oficial. Los valores iniciales se aplican al empezar una nueva partida.</p>
+  <label for="sF">Duelo cara a cara</label>
+  <select id="sF"><option value="1">Sí: el rival de arriba va girado</option><option value="0">No: todo en la misma dirección</option></select>
+  <div class="row" style="margin-top:16px"><button class="sec" id="setNo">Cerrar</button><button class="go" id="setGo">Guardar y nueva partida</button></div>
+</div></div>
+
+<script>
+{
+const COLORS=['#d8432a','#2f78a8','#5b8c2a','#8a4fb0'];
+const NAMES=['Capibara roja','Capibara azul','Capibara verde','Capibara morada'];
+const SH='<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>';
+const SW='<svg viewBox="0 0 24 24"><path d="M20 2h2v2l-9.5 9.5 2 2-1.5 1.5-2-2L7 19l1 1-1.5 1.5L2.5 17.5 4 16l1 1 4-4-2-2 1.5-1.5 2 2z"/></svg>';
+let cfg={n:2,v:20,d:0,a:2,m:'resta',f:1},S,hist=[];
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('cw-counter',JSON.stringify({cfg,S}))}catch(e){}};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem('cw-counter'));if(o&&o.S){cfg={...cfg,...o.cfg};S=o.S}}catch(e){}};
+const fresh=()=>{S=Array.from({length:cfg.n},(_,i)=>({name:(S&&S[i]&&S[i].name)||NAMES[i],v:cfg.v,d:cfg.d,a:cfg.a}))};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()};
+const log=t=>{$('log').textContent=t};
+
+function render(){
+  const b=$('board');b.className='board n'+cfg.n;
+  b.innerHTML=S.map((p,i)=>`
+  <section class="p ${cfg.n==2&&cfg.f==1&&i==0?'flip':''} ${p.v<=0?'dead':''}" style="--c:${COLORS[i]}" data-i="${i}">
+    <div class="top"><input class="name" value="${esc(p.name)}" data-i="${i}" aria-label="Nombre jugador ${i+1}" maxlength="22">
+      <button class="atk" data-act="atk" data-i="${i}">Atacar</button></div>
+    <div class="life">
+      <button class="pm" data-act="v" data-d="-1" data-i="${i}" aria-label="Quitar vida">−</button>
+      <div class="big"><span class="delta" id="dl${i}"></span><span id="v${i}">${p.v}</span><small>${p.v<=0?'Derrotado':'Vida'}</small></div>
+      <button class="pm" data-act="v" data-d="1" data-i="${i}" aria-label="Sumar vida">+</button>
+    </div>
+    <div class="stats">
+      <div class="st def"><button data-act="d" data-d="-1" data-i="${i}" aria-label="Quitar defensa">−</button><div class="v">${p.d}<small>${SH}Defensa</small></div><button data-act="d" data-d="1" data-i="${i}" aria-label="Sumar defensa">+</button></div>
+      <div class="st dmg"><button data-act="a" data-d="-1" data-i="${i}" aria-label="Quitar daño">−</button><div class="v">${p.a}<small>${SW}Daño</small></div><button data-act="a" data-d="1" data-i="${i}" aria-label="Sumar daño">+</button></div>
+    </div>
+  </section>`).join('');
+  save();
+}
+
+const dTimers={},dSum={};
+function flash(i,amt){
+  const el=$('dl'+i);if(!el)return;
+  dSum[i]=(dSum[i]||0)+amt;el.textContent=(dSum[i]>0?'+':'')+dSum[i];
+  el.style.color=dSum[i]<0?'var(--accent)':'#5b8c2a';el.classList.add('show');
+  clearTimeout(dTimers[i]);dTimers[i]=setTimeout(()=>{dSum[i]=0;const e=$('dl'+i);if(e)e.classList.remove('show')},1400);
+}
+
+$('board').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const i=+t.dataset.i,k=t.dataset.act;
+  if(k==='atk'){openAtk(i);return}
+  if(!k)return;
+  snap();const d=+t.dataset.d;S[i][k]=Math.max(k==='v'?-99:0,S[i][k]+d);
+  const keep=dSum[i];render();if(k==='v'){dSum[i]=keep||0;flash(i,d)}
+});
+$('board').addEventListener('change',e=>{if(e.target.classList.contains('name')){S[+e.target.dataset.i].name=e.target.value.trim()||NAMES[+e.target.dataset.i];save()}});
+
+// Ataque
+let A={from:0,to:1};
+function result(dmg,def){
+  if(cfg.m==='directo')return{life:dmg,def:0,txt:`${dmg} de daño directo`};
+  if(cfg.m==='absorbe'){const ab=Math.min(def,dmg);return{life:dmg-ab,def:ab,txt:`${dmg} daño · el escudo absorbe ${ab}`}}
+  const l=Math.max(0,dmg-def);return{life:l,def:0,txt:`${dmg} daño − ${def} defensa`};
+}
+function drawAtk(){
+  $('atkT').textContent=S[A.from].name+' ataca a…';
+  $('targets').innerHTML=S.map((p,i)=>i===A.from?'':`<button style="--c:${COLORS[i]}" class="${i===A.to?'sel':''}" data-t="${i}">${esc(p.name)}</button>`).join('');
+  const dmg=Math.max(0,+$('atkV').value||0),r=result(dmg,S[A.to].d);
+  $('calc').innerHTML=`${esc(r.txt)}<b>−${r.life} vida</b>${esc(S[A.to].name)}: ${S[A.to].v} → ${S[A.to].v-r.life}${r.def?` · defensa ${S[A.to].d} → ${S[A.to].d-r.def}`:''}`;
+}
+function openAtk(i){A.from=i;A.to=S.findIndex((p,j)=>j!==i&&p.v>0);if(A.to<0)A.to=(i+1)%S.length;$('atkV').value=S[i].a;drawAtk();$('ovAtk').classList.add('on')}
+$('targets').addEventListener('click',e=>{const t=e.target.closest('button');if(t){A.to=+t.dataset.t;drawAtk()}});
+$('atkV').addEventListener('input',drawAtk);
+document.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{$('atkV').value=Math.max(0,(+$('atkV').value||0)+ +b.dataset.s);drawAtk()}));
+$('atkNo').addEventListener('click',()=>$('ovAtk').classList.remove('on'));
+$('atkGo').addEventListener('click',()=>{
+  const dmg=Math.max(0,+$('atkV').value||0),r=result(dmg,S[A.to].d);
+  snap();S[A.to].v-=r.life;S[A.to].d-=r.def;$('ovAtk').classList.remove('on');render();flash(A.to,-r.life);
+  log(`${S[A.from].name} → ${S[A.to].name}: ${r.txt} = −${r.life} vida`+(S[A.to].v<=0?` · ¡${S[A.to].name} cae!`:''));
+});
+
+// Barra
+$('bUndo').addEventListener('click',()=>{if(!hist.length){log('Nada que deshacer');return}S=JSON.parse(hist.pop());render();log('Deshecho')});
+let armed=0;
+$('bReset').addEventListener('click',e=>{
+  if(!armed){armed=1;e.target.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{armed=0;e.target.textContent='Nueva partida'},2500);return}
+  armed=0;e.target.textContent='Nueva partida';snap();fresh();render();log('Nueva partida · vida '+cfg.v);
+});
+$('bSet').addEventListener('click',()=>{$('sN').value=cfg.n;$('sV').value=cfg.v;$('sD').value=cfg.d;$('sA').value=cfg.a;$('sM').value=cfg.m;$('sF').value=cfg.f;$('ovSet').classList.add('on')});
+$('setNo').addEventListener('click',()=>$('ovSet').classList.remove('on'));
+$('setGo').addEventListener('click',()=>{
+  cfg={n:+$('sN').value,v:Math.max(1,+$('sV').value||20),d:Math.max(0,+$('sD').value||0),a:Math.max(0,+$('sA').value||0),m:$('sM').value,f:+$('sF').value};
+  snap();fresh();$('ovSet').classList.remove('on');render();log('Ajustes guardados · nueva partida');
+});
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
+
+load();if(!S)fresh();render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.wakeLock&&document.addEventListener('click',()=>navigator.wakeLock.request('screen').catch(()=>{}),{once:true})}catch(e){}
+}
+</script>
+</body>
+</html>

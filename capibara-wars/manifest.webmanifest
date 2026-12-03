@@ -1,0 +1,17 @@
+{
+  "name": "Contador Capibara Wars",
+  "short_name": "Capibara Vida",
+  "description": "Contador de vida, defensa y daño para Capibara Wars",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#efe2cc",
+  "theme_color": "#8a5a34",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
